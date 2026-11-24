@@ -1,0 +1,32 @@
+/build/
+/dist/
+/.mygo/
+/outputs/
+/coverage/
+
+# Go build, test and profiling output
+*.exe
+*.test
+*.test.exe
+*.out
+*.prof
+mygo_windows_*.syso
+
+# Pinned third-party assets are required for offline builds.
+!internal/bundled/resources/windows-amd64/mihomo.exe
+
+# Local editor and operating system files
+/.idea/
+/.openidea/
+/.vscode/
+*.swp
+*.swo
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+
+# Local credentials; templates may be committed.
+.env
+.env.*
+!.env.example

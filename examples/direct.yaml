@@ -1,0 +1,11 @@
+# 仅用于测试导入与启动流程；所有流量直连，不提供代理节点。
+mode: rule
+log-level: info
+proxies: []
+proxy-groups:
+  - name: 手动选择
+    type: select
+    proxies:
+      - DIRECT
+rules:
+  - MATCH,DIRECT
