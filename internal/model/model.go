@@ -1,7 +1,6 @@
 package model
 
 type Settings struct {
-	Core   string `json:"core"`
 	Source string `json:"source"`
 	Port   int    `json:"port"`
 }

@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"strings"
 	"sync"
 
 	"clashgo/internal/model"
@@ -15,8 +14,7 @@ import (
 // Core is the application's port for a proxy engine, independent of MyGo.
 type Core interface {
 	Running() bool
-	Resolve(string) (string, error)
-	Validate(context.Context, string, string) error
+	Validate(context.Context, []byte) error
 	Start(context.Context, model.Settings, []byte) error
 	Stop() error
 	Snapshot(context.Context) (model.Snapshot, error)
@@ -55,9 +53,6 @@ func New(dir string, engine Core, proxy Proxy) (*Service, error) {
 		}
 	} else if !os.IsNotExist(err) {
 		return nil, err
-	}
-	if strings.EqualFold(s.config.Core, "mihomo.exe") {
-		s.config.Core = ""
 	}
 	return s, nil
 }

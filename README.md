@@ -46,17 +46,14 @@ internal/
     proxy.go                  系统代理开关
     status.go                 状态聚合与异常恢复
     commands.go               节点、模式和连接操作
-  core/                       Mihomo 进程及控制 API
-    engine.go                 引擎状态、路径解析及配置校验
-    lifecycle.go              进程启动、健康检查和停止
-    controller.go             HTTP API 通信
-    process_windows.go        隐藏子进程窗口和 Windows Job Object
+  core/                       Mihomo Go 包的进程内适配层
+    engine.go                 全局实例管理、日志订阅及配置校验
+    lifecycle.go              初始化、监听检查、停止与资源回收
   systemproxy/                代理恢复记录和操作系统适配
   profile/                    订阅读取与运行 YAML 生成
   storage/                    临时文件写入与替换
   model/                      不依赖 UI 的设置及状态数据
-  bundled/                    内置内核释放、校验、固定版本信息及资源
-tools/fetch-mihomo/            校验并更新内置内核和对应源码
+  notices/                    上游许可证、版本说明和对应源码
 examples/                     不含凭据的示例配置
 resources/                    客户端图标等 MyGo 打包资源
 ```
@@ -68,7 +65,7 @@ Go语言版本：Go 1.27.4 或更高兼容版本
 执行 `go tool mygo dev` 启动开发模式。
 
 ```powershell
-go tool mygo build -platform windows/amd64 -skip-installer -o build/integrated
+go tool mygo build -platform windows/amd64 -skip-installer -o build/inprocess
 $env:CGO_ENABLED = '0'
 go test ./...
 go tool mygo vet .

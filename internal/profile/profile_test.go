@@ -16,7 +16,7 @@ import (
 
 func TestRuntimeConfigPreservesAndOverrides(t *testing.T) {
 	raw := []byte("mixed-port: 1234\nsecret: attacker\nexternal-controller: 0.0.0.0:9090\nexternal-controller-pipe: danger\nallow-lan: true\ntun:\n  enable: true\nlisteners:\n  - name: extra\ncustom-field:\n  future: supported\nproxies: []\nrules: [MATCH,DIRECT]\n")
-	data, err := RuntimeConfig(raw, 7890, "127.0.0.1:4567", "private")
+	data, err := RuntimeConfig(raw, 7890)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -24,7 +24,7 @@ func TestRuntimeConfigPreservesAndOverrides(t *testing.T) {
 	if err = yaml.Unmarshal(data, &result); err != nil {
 		t.Fatal(err)
 	}
-	if result["mixed-port"] != 7890 || result["secret"] != "private" || result["external-controller"] != "127.0.0.1:4567" || result["allow-lan"] != false || result["external-controller-pipe"] != "" {
+	if result["mixed-port"] != 7890 || result["secret"] != "" || result["external-controller"] != "" || result["allow-lan"] != false || result["external-controller-pipe"] != "" {
 		t.Fatal(result)
 	}
 	if result["tun"].(map[string]any)["enable"] != false || result["listeners"] != nil {
@@ -40,7 +40,7 @@ func TestRuntimeConfigPreservesAndOverrides(t *testing.T) {
 
 func TestRejectInvalidConfigs(t *testing.T) {
 	for _, raw := range []string{"", "<html>error</html>", "- node", "port: 1\nport: 2", "proxies: []\n---\nport: 2", "base: &x {secret: bad}\n<<: *x"} {
-		if _, err := RuntimeConfig([]byte(raw), 7890, "local", "secret"); err == nil {
+		if _, err := RuntimeConfig([]byte(raw), 7890); err == nil {
 			t.Fatalf("accepted %q", raw)
 		}
 	}

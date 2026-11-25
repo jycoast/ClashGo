@@ -12,12 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"clashgo/internal/bundled"
 	"clashgo/internal/core"
 	"clashgo/internal/model"
 )
 
-func TestRealBundledCoreLifecycle(t *testing.T) {
+func TestInProcessCoreIntegration(t *testing.T) {
 	s, err := newTestService(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
@@ -46,7 +45,7 @@ func TestRealBundledCoreLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatalf("poll: %v\n%s", err, s.core.(*core.Engine).Logs())
 	}
-	if !state.Running || state.Version != bundled.Version || len(state.Groups) == 0 {
+	if !state.Running || state.Version != core.Version || len(state.Groups) == 0 {
 		t.Fatalf("unexpected state: %+v", state)
 	}
 	if err = s.SelectNode(ctx, "手动选择", "DIRECT"); err != nil {

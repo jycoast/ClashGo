@@ -12,9 +12,6 @@
 *.prof
 mygo_windows_*.syso
 
-# Pinned third-party assets are required for offline builds.
-!internal/bundled/resources/windows-amd64/mihomo.exe
-
 # Local editor and operating system files
 /.idea/
 /.openidea/

@@ -9,7 +9,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-func RuntimeConfig(raw []byte, port int, controller, secret string) ([]byte, error) {
+func RuntimeConfig(raw []byte, port int) ([]byte, error) {
 	if port < 1024 || port > 65535 {
 		return nil, errors.New("代理端口必须在 1024–65535 之间")
 	}
@@ -26,7 +26,7 @@ func RuntimeConfig(raw []byte, port int, controller, secret string) ([]byte, err
 		return nil, errors.New("配置只能包含一个 YAML 文档")
 	}
 	mapping := root.Content[0]
-	overrides := map[string]any{"mixed-port": port, "port": 0, "socks-port": 0, "redir-port": 0, "tproxy-port": 0, "allow-lan": false, "bind-address": "127.0.0.1", "authentication": []string{}, "external-controller": controller, "secret": secret, "external-controller-tls": "", "external-controller-unix": "", "external-controller-pipe": "", "external-ui": "", "external-ui-url": "", "external-ui-name": "", "listeners": nil, "tun": map[string]any{"enable": false}}
+	overrides := map[string]any{"mixed-port": port, "port": 0, "socks-port": 0, "redir-port": 0, "tproxy-port": 0, "allow-lan": false, "bind-address": "127.0.0.1", "authentication": []string{}, "external-controller": "", "secret": "", "external-controller-tls": "", "external-controller-unix": "", "external-controller-pipe": "", "external-ui": "", "external-ui-url": "", "external-ui-name": "", "listeners": nil, "tunnels": nil, "ss-config": "", "vmess-config": "", "tuic-server": map[string]any{"enable": false}, "iptables": map[string]any{"enable": false}, "ntp": map[string]any{"enable": false}, "geo-auto-update": false, "tun": map[string]any{"enable": false}}
 	seen := map[string]bool{}
 	for i := 0; i < len(mapping.Content); i += 2 {
 		key := mapping.Content[i].Value

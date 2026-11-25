@@ -2,49 +2,53 @@ package core
 
 import (
 	"context"
+	"encoding/json"
+	"sort"
+
+	"github.com/metacubex/mihomo/tunnel"
+	"github.com/metacubex/mihomo/tunnel/statistic"
 
 	"clashgo/internal/model"
 )
 
-func (s *Engine) Snapshot(ctx context.Context) (model.Snapshot, error) {
-	result := model.Snapshot{Running: s.Running(), Logs: s.logs.text()}
-	if !result.Running {
-		return result, nil
+func (e *Engine) Snapshot(ctx context.Context) (model.Snapshot, error) {
+	runtimeState.Lock()
+	defer runtimeState.Unlock()
+	state := model.Snapshot{Running: runtimeState.owner == e, Logs: e.logs.text()}
+	if err := ctx.Err(); err != nil {
+		return state, err
 	}
-	groups, err := s.api.Groups(ctx)
-	if err != nil {
-		return result, err
+	if !state.Running {
+		return state, nil
 	}
-	result.Groups = groups
-	var cfg struct {
-		Mode string `json:"mode"`
+	state.Version = Version
+	state.Mode = tunnel.Mode().String()
+	for name, proxy := range tunnel.Proxies() {
+		data, err := json.Marshal(proxy)
+		if err != nil {
+			return state, err
+		}
+		var group model.ProxyGroup
+		if err = json.Unmarshal(data, &group); err != nil {
+			return state, err
+		}
+		if len(group.All) > 0 {
+			group.Name = name
+			state.Groups = append(state.Groups, group)
+		}
 	}
-	if err = s.api.Request(ctx, "GET", "/configs", nil, &cfg); err != nil {
-		return result, err
+	sort.Slice(state.Groups, func(i, j int) bool { return state.Groups[i].Name < state.Groups[j].Name })
+	for _, info := range statistic.DefaultManager.Snapshot().Connections {
+		data, err := json.Marshal(info)
+		if err != nil {
+			return state, err
+		}
+		var conn model.Connection
+		if err = json.Unmarshal(data, &conn); err != nil {
+			return state, err
+		}
+		state.Connections = append(state.Connections, conn)
 	}
-	result.Mode = cfg.Mode
-	var version struct {
-		Version string `json:"version"`
-	}
-	if err = s.api.Request(ctx, "GET", "/version", nil, &version); err != nil {
-		return result, err
-	}
-	result.Version = version.Version
-	var connections struct {
-		Connections []model.Connection `json:"connections"`
-	}
-	if err = s.api.Request(ctx, "GET", "/connections", nil, &connections); err != nil {
-		return result, err
-	}
-	result.Connections = connections.Connections
-	var traffic struct {
-		Up   int64 `json:"up"`
-		Down int64 `json:"down"`
-	}
-	if err = s.api.Request(ctx, "GET", "/traffic", nil, &traffic); err != nil {
-		return result, err
-	}
-	result.Up = traffic.Up
-	result.Down = traffic.Down
-	return result, nil
+	state.Up, state.Down = statistic.DefaultManager.Now()
+	return state, nil
 }

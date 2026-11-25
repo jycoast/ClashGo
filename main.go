@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 
 	"clashgo/internal/application"
-	"clashgo/internal/bundled"
 	"clashgo/internal/core"
 	"clashgo/internal/desktop"
 	"clashgo/internal/systemproxy"
@@ -22,7 +21,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	if err = desktop.Run(service, desktop.Info{DataDir: dir, CoreVersion: bundled.Version, Settings: service.Settings(), Recovery: service.RecoveryPending()}); err != nil {
+	if err = desktop.Run(service, desktop.Info{DataDir: dir, CoreVersion: core.Version, Settings: service.Settings(), Recovery: service.RecoveryPending()}); err != nil {
 		log.Print(err)
 	}
 }

@@ -9,15 +9,15 @@ import (
 )
 
 type app struct {
-	backend                                  Backend
-	window                                   *mygo.Window
-	update                                   func(func())
-	page, core, source, port, search, status string
-	busy, quitting                           bool
-	polling                                  bool
-	generation                               uint64
-	state                                    model.Snapshot
-	info                                     Info
+	backend                            Backend
+	window                             *mygo.Window
+	update                             func(func())
+	page, source, port, search, status string
+	busy, quitting                     bool
+	polling                            bool
+	generation                         uint64
+	state                              model.Snapshot
+	info                               Info
 }
 
 // Backend is the UI's application contract. Implementations own all I/O and

@@ -14,7 +14,7 @@ func Run(service Backend, info Info) error {
 	if !mygo.App.RequestSingleInstanceLock() {
 		return nil
 	}
-	a := &app{backend: service, info: info, core: info.Settings.Core, source: info.Settings.Source, port: strconv.Itoa(info.Settings.Port), status: "准备就绪"}
+	a := &app{backend: service, info: info, source: info.Settings.Source, port: strconv.Itoa(info.Settings.Port), status: "准备就绪"}
 	if info.Recovery {
 		a.state.Recovery = true
 		a.status = "检测到上次运行的代理恢复记录，请先恢复系统代理"

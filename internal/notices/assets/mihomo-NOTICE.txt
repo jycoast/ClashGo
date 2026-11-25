@@ -1,0 +1,8 @@
+Mihomo v1.19.34
+Upstream: https://github.com/MetaCubeX/mihomo
+Go module: github.com/metacubex/mihomo v1.19.34
+Integration: linked Go packages; no external Mihomo executable.
+License: GNU GPL version 3 (see mihomo-LICENSE.txt).
+Corresponding upstream source: mihomo-source.tar.gz
+Source URL: https://codeload.github.com/MetaCubeX/mihomo/tar.gz/refs/tags/v1.19.34
+Source SHA-256: e3284a44f1052f1c454c90d418faa244516c2470bf232b455ea18fc4f5fa6028

@@ -7,10 +7,9 @@ import (
 )
 
 func (a *app) configView(c *ui.Context) {
-	ui.Text(c, "自定义内核路径（可选）")
-	ui.TextInput(c.Key("core"), &a.core).Label("内核文件").Placeholder("留空使用内置 Mihomo " + a.info.CoreVersion).FillWidth().Disabled(a.busy || a.state.Running)
+	ui.Text(c, "Mihomo "+a.info.CoreVersion+" · 已集成")
 	ui.Text(c, "订阅 URL 或本地 YAML 路径")
-	ui.TextInput(c.Key("source"), &a.source).Label("订阅 URL 或本地 YAML 路径").Placeholder("https://… 或本地文件路径").FillWidth().Disabled(a.busy || a.state.Running)
+	ui.TextInput(c.Key("source"), &a.source).Label("订阅来源").Placeholder("https://… 或本地文件路径").FillWidth().Disabled(a.busy || a.state.Running)
 	ui.Text(c, "本机混合代理端口")
 	ui.TextInput(c.Key("port"), &a.port).Label("本机混合代理端口").Width(220).Disabled(a.busy || a.state.Running)
 	ui.PrimaryButton(c.Key("import"), "导入 / 更新并校验").Disabled(a.busy || a.state.Running).OnClick(func() {

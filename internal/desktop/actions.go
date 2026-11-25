@@ -41,7 +41,7 @@ func (a *app) config() (model.Settings, error) {
 	if err != nil || port < 1024 || port > 65535 {
 		return model.Settings{}, fmt.Errorf("代理端口必须在 1024–65535 之间")
 	}
-	return model.Settings{Core: strings.TrimSpace(a.core), Source: strings.TrimSpace(a.source), Port: port}, nil
+	return model.Settings{Source: strings.TrimSpace(a.source), Port: port}, nil
 }
 
 func (a *app) Start() {

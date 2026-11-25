@@ -20,12 +20,12 @@ func TestNavigationAndConfiguration(t *testing.T) {
 	if err := tt.Click("配置"); err != nil {
 		t.Fatal(err)
 	}
-	if err := tt.Click("内核文件"); err != nil {
+	if err := tt.Click("订阅来源"); err != nil {
 		t.Fatal(err)
 	}
-	tt.Type("C:/mihomo.exe")
-	if a.core != "C:/mihomo.exe" {
-		t.Fatalf("core = %q", a.core)
+	tt.Type("https://example.com/profile")
+	if a.source != "https://example.com/profile" {
+		t.Fatalf("source = %q", a.source)
 	}
 	if err := tt.Click("日志"); err != nil {
 		t.Fatal(err)
@@ -33,7 +33,7 @@ func TestNavigationAndConfiguration(t *testing.T) {
 	if err := tt.Click("配置"); err != nil {
 		t.Fatal(err)
 	}
-	if a.core != "C:/mihomo.exe" {
+	if a.source != "https://example.com/profile" {
 		t.Fatal("configuration lost across rebuild")
 	}
 }
