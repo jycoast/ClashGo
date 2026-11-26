@@ -14,6 +14,9 @@ type app struct {
 	update                             func(func())
 	page, source, port, search, status string
 	busy, quitting                     bool
+	sound                              bool
+	advanced, verbose, experimental    bool
+	selectedMode                       int // 0=rule, 1=global, 2=direct
 	polling                            bool
 	generation                         uint64
 	state                              model.Snapshot

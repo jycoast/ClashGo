@@ -7,7 +7,6 @@ import (
 )
 
 func (a *app) configView(c *ui.Context) {
-	ui.Text(c, "Mihomo "+a.info.CoreVersion+" · 已集成")
 	ui.Text(c, "订阅 URL 或本地 YAML 路径")
 	ui.TextInput(c.Key("source"), &a.source).Label("订阅来源").Placeholder("https://… 或本地文件路径").FillWidth().Disabled(a.busy || a.state.Running)
 	ui.Text(c, "本机混合代理端口")
@@ -20,8 +19,6 @@ func (a *app) configView(c *ui.Context) {
 		}
 		a.run("导入配置", func(ctx context.Context) error { return a.backend.ImportConfig(ctx, cfg) })
 	})
-	ui.Text(c, "支持 Clash / Mihomo YAML。更新配置前请先停止内核。")
-	ui.Text(c, "首版关闭 TUN、局域网监听及额外入站，仅开放本机混合端口。")
 	if a.backend != nil {
 		ui.Text(c, "数据目录："+a.info.DataDir).FontSize(12).TextColor(c.Theme().TextMuted)
 	}

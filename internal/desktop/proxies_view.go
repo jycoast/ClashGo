@@ -13,6 +13,10 @@ func (a *app) proxyView(c *ui.Context) {
 		ui.Text(c, "请先启动内核")
 		return
 	}
+	ui.Collapsible(c.Key("advanced"), "Advanced", &a.advanced, func() {
+		ui.Checkbox(c.Key("verbose"), &a.verbose, "Verbose logging")
+		ui.Checkbox(c.Key("experimental"), &a.experimental, "Experimental features")
+	})
 	ui.Scroll(c).Fill().Children(func() {
 		ui.Column(c).FillWidth().Gap(14).Children(func() {
 			if len(a.state.Groups) == 0 {

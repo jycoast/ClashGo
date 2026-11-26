@@ -3,8 +3,6 @@ package desktop
 import (
 	"context"
 	"fmt"
-
-	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -35,15 +33,4 @@ func (a *app) overview(c *ui.Context) {
 	if a.state.Recovery {
 		ui.Button(c.Key("recover"), "恢复系统代理").Disabled(a.busy).OnClick(func() { a.run("恢复系统代理", func(context.Context) error { return a.backend.SetProxy(false) }) })
 	}
-	ui.Text(c, "运行模式："+a.state.Mode)
-	ui.Row(c).Gap(8).Children(func() {
-		for _, mode := range []struct{ value, label string }{{"rule", "规则"}, {"global", "全局"}, {"direct", "直连"}} {
-			ui.Button(c.Key(mode.value), mode.label).Disabled(a.busy || !a.state.Running).OnClick(func() {
-				a.run("切换模式", func(ctx context.Context) error { return a.backend.SetMode(ctx, mode.value) })
-			})
-		}
-	})
-	ui.Text(c, "首次使用：在「配置」中导入订阅，即可使用内置 Mihomo。").TextColor(c.Theme().TextMuted)
-	ui.Text(c, "关闭窗口后在托盘继续运行；退出会恢复代理并停止内核。").TextColor(c.Theme().TextMuted)
-	ui.Button(c.Key("quit"), "退出 ClashGo").Disabled(a.busy).OnClick(func() { mygo.App.Quit() })
 }
