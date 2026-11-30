@@ -24,6 +24,7 @@ func (a *app) view(c *ui.Context) {
 				title = "概览"
 			}
 			ui.Text(c, title).FontSize(26)
+			ui.Text(c.Key("status"), a.status).TextColor(c.Theme().TextMuted)
 			switch a.page {
 			case "配置":
 				a.configView(c)

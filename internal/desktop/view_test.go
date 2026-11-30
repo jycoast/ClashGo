@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 
@@ -64,8 +65,41 @@ func TestSidebarModeSelection(t *testing.T) {
 	}
 }
 
+func TestProxyGroupsExpandIndependently(t *testing.T) {
+	a := &app{page: "代理", state: model.Snapshot{Running: true, Groups: []model.ProxyGroup{
+		{Name: "Group A", All: []string{"Node A"}},
+		{Name: "Group B", All: []string{"Node B"}},
+	}}}
+	tt := ui.NewTester(a.view, 980, 720)
+	click := func(label string) {
+		t.Helper()
+		if err := tt.Click(label); err != nil {
+			t.Fatal(err)
+		}
+		tt.Advance(250 * time.Millisecond)
+	}
+	click("Group A")
+	if !tt.HasText("Node A") || tt.HasText("Node B") {
+		t.Fatal("expanding A affected B")
+	}
+	a.state.Groups[0], a.state.Groups[1] = a.state.Groups[1], a.state.Groups[0]
+	tt.Frame()
+	click("日志")
+	click("代理")
+	if !tt.HasText("Node A") || tt.HasText("Node B") {
+		t.Fatal("expansion state lost after reordering or navigation")
+	}
+	click("Group B")
+	click("Group A")
+	if tt.HasText("Node A") || !tt.HasText("Node B") {
+		t.Fatal("collapsing A affected B")
+	}
+}
+
 func TestRenderPages(t *testing.T) {
 	a := &app{port: "7890", status: "准备就绪", state: model.Snapshot{Running: true, Mode: "rule", Version: "test", Groups: []model.ProxyGroup{{Name: "手动选择", Type: "Selector", Now: "DIRECT", All: []string{"DIRECT", "香港 01", "日本 01"}}}}}
+	open := true
+	a.groupExpanded = map[string]*bool{"手动选择": &open}
 	for _, page := range []string{"概览", "配置", "代理", "连接", "日志"} {
 		a.page = page
 		tt := ui.NewTester(a.view, 980, 720)

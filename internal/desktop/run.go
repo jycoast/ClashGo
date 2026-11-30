@@ -47,10 +47,11 @@ func Run(service Backend, info Info) error {
 				return
 			}
 			a.run("退出前清理", func(context.Context) error { return service.Stop() })
-			a.backend.Stop()
 			a.quitting = true
 		})
-		a.backend.Start(ctx, info.Settings)
+		if !a.state.Recovery {
+			a.Start()
+		}
 		go a.pollLoop(ctx, cancel, service, show)
 	})
 	runErr := mygo.App.Run()

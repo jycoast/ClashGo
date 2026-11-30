@@ -16,6 +16,7 @@ type app struct {
 	busy, quitting                     bool
 	sound                              bool
 	advanced, verbose, experimental    bool
+	groupExpanded                      map[string]*bool
 	selectedMode                       int // 0=rule, 1=global, 2=direct
 	polling                            bool
 	generation                         uint64
