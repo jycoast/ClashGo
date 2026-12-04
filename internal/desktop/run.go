@@ -15,9 +15,11 @@ func Run(service Backend, info Info) error {
 		return nil
 	}
 	a := &app{backend: service, info: info, source: info.Settings.Source, port: strconv.Itoa(info.Settings.Port), status: "准备就绪"}
+	a.testURL = info.Settings.TestURL
+	a.override = info.Settings.Override
 	if info.Recovery {
 		a.state.Recovery = true
-		a.status = "检测到上次运行的代理恢复记录，请先恢复系统代理"
+		a.status = "检测到上次运行的代理恢复记录，准备恢复后启动内核"
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -35,6 +37,7 @@ func Run(service Backend, info Info) error {
 				return
 			}
 			if e.SessionEnding {
+				a.cancelDelayTests()
 				if err := service.Stop(); err != nil {
 					log.Print(err)
 				}
@@ -49,12 +52,11 @@ func Run(service Backend, info Info) error {
 			a.run("退出前清理", func(context.Context) error { return service.Stop() })
 			a.quitting = true
 		})
-		if !a.state.Recovery {
-			a.Start()
-		}
+		a.startCore(info.Recovery)
 		go a.pollLoop(ctx, cancel, service, show)
 	})
 	runErr := mygo.App.Run()
+	a.cancelDelayTests()
 	cancel()
 	if err := service.Stop(); err != nil {
 		log.Print("清理失败：", err)

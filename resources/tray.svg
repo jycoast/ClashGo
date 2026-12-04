@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<g transform="translate(512 512) scale(1.35) translate(-512 -512)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M673 681 A246 246 0 1 1 673 351" stroke="#091a2e" stroke-width="108"/>
+<path d="M460 552 L707 305 M563 305 H707 V449" stroke="#091a2e" stroke-width="100"/>
+<path d="M673 681 A246 246 0 1 1 673 351" stroke="#38bddd" stroke-width="88"/>
+<path d="M460 552 L707 305 M563 305 H707 V449" stroke="#eafffc" stroke-width="72"/>
+</g></svg>

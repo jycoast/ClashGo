@@ -1,8 +1,18 @@
 package model
 
 type Settings struct {
-	Source string `json:"source"`
-	Port   int    `json:"port"`
+	Source   string `json:"source"`
+	Port     int    `json:"port"`
+	TestURL  string `json:"test_url,omitempty"`
+	Override string `json:"override,omitempty"`
+}
+
+const DefaultTestURL = "https://www.gstatic.com/generate_204"
+
+type DelayResult struct {
+	Node         string
+	Milliseconds uint16
+	Status       string // testing, success, timeout, failed, skipped
 }
 
 type Snapshot struct {

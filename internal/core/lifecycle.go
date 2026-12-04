@@ -23,7 +23,7 @@ import (
 func (e *Engine) Start(ctx context.Context, settings model.Settings, raw []byte) error {
 	runtimeState.Lock()
 	defer runtimeState.Unlock()
-	data, err := profile.RuntimeConfig(raw, settings.Port)
+	data, err := profile.RuntimeConfigWithOverride(raw, settings.Port, settings.Override)
 	if err != nil {
 		return err
 	}
@@ -56,6 +56,7 @@ func (e *Engine) Start(ctx context.Context, settings model.Settings, raw []byte)
 	e.active = cfg
 	transferred = true
 	runtimeState.owner = e
+	e.testContext, e.testCancel = context.WithCancel(context.Background())
 	// ApplyConfig logs bind failures instead of returning them; inspect the port.
 	if listener.GetPorts().MixedPort != settings.Port {
 		_ = e.stop()
@@ -85,6 +86,11 @@ func (e *Engine) Stop() error {
 }
 
 func (e *Engine) stop() error {
+	if e.testCancel != nil {
+		e.testCancel()
+		e.tests.Wait()
+		e.testCancel = nil
+	}
 	tunnel.OnSuspend()
 	listener.ReCreateMixed(0, tunnel.Tunnel)
 	dns.ReCreateServer("", nil, nil)

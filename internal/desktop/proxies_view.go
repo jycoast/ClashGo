@@ -26,21 +26,40 @@ func (a *app) proxyView(c *ui.Context) {
 				open = new(bool)
 				a.groupExpanded[group.Name] = open
 			}
-			ui.Collapsible(c.Key("group-"+group.Name), group.Name, open, func() {
-				ui.Grid(c).Columns(2).Gap(8).FillWidth().Children(func() {
-					for _, node := range group.All {
-						if a.search != "" && !strings.Contains(strings.ToLower(group.Name+" "+node), strings.ToLower(a.search)) {
-							continue
-						}
-						label := node
-						if node == group.Now {
-							label = "✓ " + node
-						}
-						ui.Button(c.Key("node-"+node), label).FillWidth().Disabled(a.busy || !strings.EqualFold(group.Type, "Selector")).OnClick(func() {
-							a.run("切换节点", func(ctx context.Context) error { return a.backend.SelectNode(ctx, group.Name, node) })
-						})
+			ui.Column(c.Key("group-" + group.Name)).FillWidth().Gap(8).Children(func() {
+				var parts ui.CollapsibleParts
+				ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(8).Children(func() {
+					parts = ui.CollapsibleBase(c.Key("disclosure"), open)
+					parts.Trigger.Label(group.Name).Grow(1).MinWidth(0).Padding(4, 0).Gap(6).Children(func() {
+						ui.Text(c, "›").Rotate(90 * parts.Progress())
+						ui.Text(c, group.Name).SingleLine()
+					})
+					label := "测速"
+					testing := a.delayJobs[group.Name] != nil && a.delayJobs[group.Name].running
+					if testing {
+						label = "测速中…"
 					}
+					ui.Button(c.Key("group-action"), label).Label(group.Name + "测速").Disabled(a.busy || a.quitting || testing).OnClick(func() {
+						a.testGroup(group)
+					})
 				})
+				parts.Panel(func() {
+					ui.Grid(c).Columns(2).Gap(8).FillWidth().Children(func() {
+						for _, node := range group.All {
+							if a.search != "" && !strings.Contains(strings.ToLower(group.Name+" "+node), strings.ToLower(a.search)) {
+								continue
+							}
+							label := node
+							if node == group.Now {
+								label = "✓ " + node
+							}
+							label += a.delayLabel(group.Name, node)
+							ui.Button(c.Key("node-"+node), label).FillWidth().Disabled(a.busy || !strings.EqualFold(group.Type, "Selector")).OnClick(func() {
+								a.run("切换节点", func(ctx context.Context) error { return a.backend.SelectNode(ctx, group.Name, node) })
+							})
+						}
+					})
+				}).FillWidth()
 			})
 		}
 	})

@@ -13,6 +13,7 @@ import (
 func (s *Service) ImportConfig(ctx context.Context, cfg model.Settings) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.cancelTests()
 	if s.core.Running() {
 		return errors.New("请先停止内核，再导入或更新配置")
 	}
@@ -20,7 +21,8 @@ func (s *Service) ImportConfig(ctx context.Context, cfg model.Settings) error {
 	if err != nil {
 		return err
 	}
-	data, err := profile.RuntimeConfig(raw, cfg.Port)
+	cfg.Override = s.config.Override
+	data, err := profile.RuntimeConfigWithOverride(raw, cfg.Port, cfg.Override)
 	if err != nil {
 		return err
 	}

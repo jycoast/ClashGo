@@ -100,6 +100,11 @@ func TestRenderPages(t *testing.T) {
 	a := &app{port: "7890", status: "准备就绪", state: model.Snapshot{Running: true, Mode: "rule", Version: "test", Groups: []model.ProxyGroup{{Name: "手动选择", Type: "Selector", Now: "DIRECT", All: []string{"DIRECT", "香港 01", "日本 01"}}}}}
 	open := true
 	a.groupExpanded = map[string]*bool{"手动选择": &open}
+	a.delayJobs = map[string]*delayJob{"手动选择": {results: map[string]model.DelayResult{
+		"DIRECT": {Node: "DIRECT", Status: "success", Milliseconds: 35},
+		"香港 01":  {Node: "香港 01", Status: "success", Milliseconds: 128},
+		"日本 01":  {Node: "日本 01", Status: "timeout"},
+	}}}
 	for _, page := range []string{"概览", "配置", "代理", "连接", "日志"} {
 		a.page = page
 		tt := ui.NewTester(a.view, 980, 720)

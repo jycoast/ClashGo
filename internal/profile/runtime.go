@@ -10,6 +10,10 @@ import (
 )
 
 func RuntimeConfig(raw []byte, port int) ([]byte, error) {
+	return RuntimeConfigWithOverride(raw, port, "")
+}
+
+func RuntimeConfigWithOverride(raw []byte, port int, override string) ([]byte, error) {
 	if port < 1024 || port > 65535 {
 		return nil, errors.New("代理端口必须在 1024–65535 之间")
 	}
@@ -52,6 +56,9 @@ func RuntimeConfig(raw []byte, port int) ([]byte, error) {
 			return nil, err
 		}
 		mapping.Content = append(mapping.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: key}, &n)
+	}
+	if err := prependRules(mapping, override); err != nil {
+		return nil, err
 	}
 	return yaml.Marshal(&root)
 }

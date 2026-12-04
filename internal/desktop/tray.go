@@ -1,27 +1,15 @@
 package desktop
 
 import (
-	"bytes"
 	"context"
-	"image"
-	"image/color"
-	"image/png"
+
+	"clashgo/resources"
 
 	"github.com/egoist/mygo"
 )
 
 func trayIcon() []byte {
-	img := image.NewNRGBA(image.Rect(0, 0, 32, 32))
-	for y := 3; y < 29; y++ {
-		for x := 3; x < 29; x++ {
-			if x < 9 || y < 9 || y > 22 {
-				img.Set(x, y, color.NRGBA{R: 55, G: 151, B: 230, A: 255})
-			}
-		}
-	}
-	var b bytes.Buffer
-	_ = png.Encode(&b, img)
-	return b.Bytes()
+	return resources.TrayIcon
 }
 
 func (a *app) installTray(show func()) {

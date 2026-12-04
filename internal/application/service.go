@@ -21,6 +21,7 @@ type Core interface {
 	SelectNode(context.Context, string, string) error
 	SetMode(context.Context, string) error
 	CloseConnection(context.Context, string) error
+	TestNode(context.Context, string, string) (uint16, error)
 }
 
 // Proxy controls the application's system-proxy ownership and recovery journal.
@@ -34,11 +35,14 @@ type Proxy interface {
 // Service serializes user commands, background reads and shutdown so the core
 // and proxy cannot be changed by overlapping operations.
 type Service struct {
-	mu     sync.Mutex
-	dir    string
-	config model.Settings
-	core   Core
-	proxy  Proxy
+	mu          sync.Mutex
+	dir         string
+	config      model.Settings
+	core        Core
+	proxy       Proxy
+	testContext context.Context
+	testCancel  context.CancelFunc
+	testSlots   chan struct{}
 }
 
 func New(dir string, engine Core, proxy Proxy) (*Service, error) {

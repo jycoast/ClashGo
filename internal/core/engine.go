@@ -1,5 +1,6 @@
 // Package core adapts the pinned Mihomo Go packages to the application's port.
-// Mihomo uses process-wide state, so all access is serialized across engines.
+// Mihomo uses process-wide state. Lifecycle access is serialized across engines;
+// delay requests run concurrently and are canceled and joined before shutdown.
 package core
 
 import (
@@ -34,11 +35,14 @@ var runtimeState struct {
 }
 
 type Engine struct {
-	dir     string
-	logs    logBuffer
-	sub     observable.Subscription[mlog.Event]
-	logDone chan struct{}
-	active  *config.Config
+	dir         string
+	logs        logBuffer
+	sub         observable.Subscription[mlog.Event]
+	logDone     chan struct{}
+	active      *config.Config
+	testContext context.Context
+	testCancel  context.CancelFunc
+	tests       sync.WaitGroup
 }
 
 func New(dir string) *Engine   { return &Engine{dir: dir} }

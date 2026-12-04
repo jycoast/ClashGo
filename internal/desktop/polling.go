@@ -42,6 +42,9 @@ func (a *app) pollLoop(ctx context.Context, cancel context.CancelFunc, service B
 							return
 						}
 						a.state = state
+						if !state.Running {
+							a.cancelDelayTests()
+						}
 						if err != nil {
 							a.status = err.Error()
 						}
